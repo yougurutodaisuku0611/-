@@ -2,20 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>小論文演習シミュレータ</title>
-
-<!-- PWA -->
-<link rel="manifest" href="manifest.webmanifest" />
-<meta name="theme-color" content="#12151c" />
-<link rel="icon" href="icons/icon-192.png" />
-
-<!-- iOS ホーム画面対応 -->
-<link rel="apple-touch-icon" href="icons/icon-192.png" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="小論文演習" />
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap');
 
@@ -162,12 +150,70 @@ body{
 
 .save-note{ font-size:12px; color:#8fd0a4; margin-top:8px; display:none; }
 
-@media (max-width:480px){
-  .stat-grid{ grid-template-columns:1fr; }
-  .form-row{ flex-direction:column; }
-  .form-row .form-field.small{ max-width:none; }
-  .ms-cell{ font-size:9px; }
-}
+/* ------------------------------------------------------------------ */
+/* モバイルモード（JSがデバイスを検知して body に付与するクラス）        */
+/* ------------------------------------------------------------------ */
+body.mobile-mode #app{ padding:18px 12px 44px; }
+
+body.mobile-mode .hero{ margin-bottom:14px; }
+body.mobile-mode .hero-eyebrow{ font-size:10.5px; }
+body.mobile-mode .hero h1{ font-size:20px; line-height:1.35; }
+body.mobile-mode .hero p{ font-size:12.5px; }
+
+body.mobile-mode .topline{ gap:8px; margin-bottom:16px; }
+body.mobile-mode .nav-link{ font-size:12px; padding:9px 13px; width:100%; justify-content:center; }
+body.mobile-mode .steps{ margin:2px 0 18px; }
+
+body.mobile-mode .preset-card{ padding:16px 16px; }
+body.mobile-mode .pc-title{ font-size:17px; }
+body.mobile-mode .pc-desc{ font-size:12.5px; }
+body.mobile-mode .pc-meta{ flex-wrap:wrap; gap:8px 14px; }
+
+body.mobile-mode .back-link{ font-size:13px; padding:6px 0; margin-bottom:14px; }
+
+body.mobile-mode .passage-card{ padding:16px 14px; border-radius:12px; }
+body.mobile-mode .passage-title{ font-size:16px; }
+body.mobile-mode .passage-sub{ font-size:11px; }
+body.mobile-mode .passage-body{ font-size:14.5px; line-height:1.9; margin-top:12px; }
+
+body.mobile-mode .panel{ padding:15px 14px; border-radius:12px; }
+body.mobile-mode .panel-head{ flex-wrap:wrap; gap:8px 10px; }
+body.mobile-mode .panel-prompt{ font-size:14px; line-height:1.7; }
+body.mobile-mode .panel-textarea{ font-size:16px; padding:12px; } /* 16px未満だとiOSで自動ズームしてしまうため */
+body.mobile-mode .panel-hint{ font-size:11.5px; }
+body.mobile-mode .count-badge{ font-size:13px; padding:4px 9px; }
+body.mobile-mode .count-num{ font-size:15px; }
+
+body.mobile-mode .ms-grid-wrap{ padding:8px; max-height:300px; }
+body.mobile-mode .ms-cell{ font-size:15px; min-width:0; }
+body.mobile-mode .ms-hidden{ font-size:10.5px; }
+
+body.mobile-mode .stat-grid{ grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+body.mobile-mode .stat-card{ padding:13px 14px; border-radius:12px; }
+body.mobile-mode .stat-label{ font-size:11px; margin-bottom:6px; }
+body.mobile-mode .stat-value{ font-size:22px; }
+body.mobile-mode .stat-sub{ font-size:10.5px; }
+
+body.mobile-mode .status-line{ font-size:12.5px; padding:10px 12px; }
+
+body.mobile-mode .export-box{ padding:16px 14px; border-radius:12px; }
+body.mobile-mode .export-box h3{ font-size:15px; }
+body.mobile-mode .export-box p{ font-size:12px; }
+
+body.mobile-mode .btn-row{ flex-direction:column; }
+body.mobile-mode .btn{ width:100%; justify-content:center; padding:13px 16px; font-size:14px; min-height:46px; }
+
+body.mobile-mode .form-row{ flex-direction:column; }
+body.mobile-mode .form-row .form-field.small{ max-width:none; }
+body.mobile-mode .form-field input, body.mobile-mode .form-field textarea{ font-size:16px; padding:11px 12px; }
+
+body.mobile-mode .history-item{ padding:14px 14px; }
+body.mobile-mode .hi-title{ font-size:15px; }
+body.mobile-mode .hi-meta{ flex-wrap:wrap; gap:6px 12px; font-size:11.5px; }
+body.mobile-mode .history-empty{ padding:40px 16px; font-size:13px; }
+
+body.mobile-mode .detail-block{ padding:16px 14px; }
+body.mobile-mode .detail-text{ font-size:13.5px; line-height:1.8; }
 </style>
 </head>
 <body>
@@ -306,11 +352,16 @@ function buildExportText(p, ans) {
     "学生の解答：" + (ans.q2 || "（未記入）") + "\n";
 }
 
+function gridCols() {
+  return mobileMode ? 10 : 20; // スマホでは列数を減らして1マスを大きく表示
+}
+
 function buildGridHTML(text, limit) {
+  const cols = gridCols();
   const chars = (text || "").replace(/\n/g, "").split("");
   const cap = limit + 60;
   const shown = Math.min(chars.length, cap);
-  const totalCells = Math.max(limit, Math.ceil(shown / 20) * 20);
+  const totalCells = Math.max(limit, Math.ceil(shown / cols) * cols);
   let html = "";
   for (let i = 0; i < totalCells; i++) {
     const has = i < shown;
@@ -322,9 +373,38 @@ function buildGridHTML(text, limit) {
     html += '<div class="' + cls + '">' + escapeHtml(ch) + "</div>";
   }
   const hidden = chars.length > cap ? chars.length - cap : 0;
-  let out = '<div class="ms-grid" style="grid-template-columns:repeat(20,1fr)">' + html + "</div>";
+  let out = '<div class="ms-grid" style="grid-template-columns:repeat(' + cols + ',1fr)">' + html + "</div>";
   if (hidden > 0) out += '<div class="ms-hidden">さらに ' + hidden + " 字（表示は省略しています）</div>";
   return out;
+}
+
+/* ------------------------------------------------------------------ */
+/* デバイス検知（スマホ/タブレット幅・タッチ操作を判定して自動切替）      */
+/* ------------------------------------------------------------------ */
+
+let mobileMode = false;
+
+function detectMobile() {
+  const narrow = window.matchMedia("(max-width: 640px)").matches;
+  const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
+  const touchCapable = "ontouchstart" in window || navigator.maxTouchPoints > 0;
+  return narrow || (coarsePointer && touchCapable);
+}
+
+function applyMobileMode() {
+  const now = detectMobile();
+  if (now === mobileMode) return;
+  mobileMode = now;
+  document.body.classList.toggle("mobile-mode", mobileMode);
+  if (stage === "write" && currentPassage) {
+    ["1", "2"].forEach(function (n) {
+      const wrap = document.getElementById("gridwrap-q" + n);
+      if (wrap && wrap.dataset.visible === "1") {
+        const limit = n === "1" ? currentPassage.q1limit : currentPassage.q2limit;
+        wrap.innerHTML = buildGridHTML(answers["q" + n], limit);
+      }
+    });
+  }
 }
 
 function badgeInnerHTML(count, limit, color) {
@@ -830,13 +910,12 @@ function attachHistoryDetailHandlers() {
 /* 起動                                                                */
 /* ------------------------------------------------------------------ */
 
+mobileMode = detectMobile();
+document.body.classList.toggle("mobile-mode", mobileMode);
 render();
 
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", function () {
-    navigator.serviceWorker.register("sw.js").catch(function () {});
-  });
-}
+window.addEventListener("resize", applyMobileMode);
+window.addEventListener("orientationchange", applyMobileMode);
 </script>
 </body>
 </html>
